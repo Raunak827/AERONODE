@@ -21,7 +21,11 @@ try {
  await page.screenshot({path:'artifacts/dashboard.png',fullPage:true});
  const initial = await page.request.get(`${base}/api/events`);
  assert.equal(initial.status(),200);
- assert.ok((await initial.json()).length >= 3,'events persisted');
+ const baseline = await initial.json();
+ for (const id of ['node-1', 'node-2']) {
+   assert.ok(baseline.some(e => e.nodeId === id && e.tier === 'Normal'), id + ' baseline persisted');
+ }
+ const initialIds = new Set(baseline.map(e => e.id));
  await page.getByRole('button',{name:'View node details'}).first().click();
  await page.getByRole('dialog',{name:'Node 01 live details'}).waitFor();
  await page.getByRole('heading',{name:'Why this tier?'}).waitFor();
@@ -36,7 +40,7 @@ try {
  await page.getByRole('button',{name:'Start scenario',exact:true}).click();
  await page.getByText('Approaching earthquake',{exact:true}).waitFor();
  await page.waitForTimeout(46000);
- const events = await (await page.request.get(`${base}/api/events`)).json();
+ const events = (await (await page.request.get(`${base}/api/events`)).json()).filter(e => !initialIds.has(e.id));
  assert.ok(events.some(e => e.nodeId === 'node-1' && e.tier === 'Watch'),'scenario reaches Watch');
  assert.ok(events.some(e => e.nodeId === 'node-1' && e.tier === 'Warning'),'scenario reaches Warning');
  assert.ok(events.some(e => e.nodeId === 'node-1' && e.tier === 'Critical'),'scenario reaches Critical');
@@ -47,11 +51,11 @@ try {
  await page.getByLabel('Filter events by tier').selectOption('Critical');
  assert.ok(await page.locator('tbody tr').count() > 0);
  await page.getByRole('button',{name:'Settings',exact:true}).click();
- await page.getByRole('button',{name:'USB / LoRa gateway'}).click();
+ await page.getByRole('button',{name:/Two direct USB ports/}).click();
  await page.getByRole('button',{name:'Overview',exact:true}).click();
  await page.getByText('Awaiting data',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Hardware mode',exact:true}).click();
- await page.getByRole('button',{name:'Simulation Server-generated sensor telemetry'}).click();
+ await page.getByRole('button',{name:/Simulation\s*Server-generated sensor telemetry/}).click();
  await page.getByText('All systems normal',{exact:true}).waitFor();
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'artifacts/mobile.png',fullPage:true});

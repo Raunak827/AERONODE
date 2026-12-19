@@ -122,7 +122,7 @@ export const sensorMeta: Record<
     context?: boolean;
   }
 > = {
-  acceleration: { name: "Acceleration", model: "MPU-6050", unit: "g" },
+  acceleration: { name: "Acceleration", model: "MPU-6500", unit: "g" },
   shock: { name: "Vibration", model: "SW-420", unit: "", binary: true },
   sound: { name: "Acoustic", model: "LM393", unit: "", binary: true },
   moisture: { name: "Soil moisture", model: "FC-28 / YL-69", unit: "%" },

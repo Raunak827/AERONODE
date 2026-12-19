@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 860" width="1560" height="860" role="img" aria-labelledby="title desc">
+  <title id="title">AERONODE system architecture</title>
+  <desc id="desc">The public simulation runs in one browser tab. The separate local SENTINEL operator app receives two ESP32 sensor feeds over USB. A third ESP32 connects test phones to Rescue Command. LoRa and ESP-NOW are experimental.</desc>
+  <defs>
+    <style>
+      text { font-family: 'Liberation Sans', Arial, sans-serif; fill: #122e3a; font-size: 22px }
+      .head { font-size: 38px; font-weight: bold }
+      .key { font-size: 19px; font-weight: bold; letter-spacing: 2px }
+      .title { font-size: 25px; font-weight: bold }
+      .body { fill: #415969 }
+      .teal { fill: #006657 }
+      .blue { fill: #22589c }
+      .gold { fill: #874208 }
+      .path { fill: none; stroke: #526c77; stroke-width: 3; marker-end: url(#tip) }
+      .both { marker-start: url(#tip) }
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#526c77"/>
+    </marker>
+  </defs>
+  <rect width="1560" height="860" fill="#fff"/>
+  <text x="45" y="58" class="head">AERONODE system architecture</text>
+  <text x="1510" y="55" text-anchor="end" class="body">Independent data paths</text>
+
+  <rect x="38" y="90" width="1484" height="166" rx="14" fill="#e5f6f0"/>
+  <text x="65" y="129" class="key teal">01   /   PUBLIC SIMULATION</text>
+  <text x="1490" y="129" text-anchor="end" class="teal">One browser tab • no API, login or storage</text>
+  <text x="65" y="181" class="title">Static site</text>
+  <text x="65" y="217" class="body">HTML, CSS and JavaScript</text>
+  <path d="M398 193H530" class="path"/>
+  <text x="575" y="181" class="title">Synthetic readings</text>
+  <text x="575" y="217" class="body">Earthquake or flood scenario</text>
+  <path d="M940 193H1050" class="path"/>
+  <text x="1092" y="181" class="title">SENTINEL simulation</text>
+  <text x="1092" y="217" class="body">Rule tiers, advisory ML and charts</text>
+
+  <rect x="38" y="282" width="1484" height="222" rx="14" fill="#eff3f4"/>
+  <text x="65" y="323" class="key">02   /   PRE-DISASTER</text>
+  <text x="1490" y="323" text-anchor="end" class="body">Local operator prototype • separate from the public site</text>
+  <text x="65" y="375" class="title">Two sensor ESP32s</text>
+  <text x="65" y="412" class="body">01   Motion, shock, sound, GPS</text>
+  <text x="65" y="446" class="body">02   Soil, rain, float, BMP280</text>
+  <text x="465" y="393" text-anchor="middle">USB × 2</text>
+  <path d="M398 411H530" class="path"/>
+  <text x="575" y="375" class="title">SENTINEL operator UI</text>
+  <text x="575" y="412" class="body">Web Serial at 115200 baud</text>
+  <text x="575" y="446" class="body">Live trends and alert history</text>
+  <text x="997" y="393" text-anchor="middle">HTTP</text>
+  <path d="M940 411H1050" class="path both"/>
+  <text x="997" y="446" text-anchor="middle">SSE</text>
+  <text x="1092" y="375" class="title">Next.js monitor</text>
+  <text x="1092" y="412" class="body">Validate → fuse → explain</text>
+  <text x="1092" y="446" class="body">Optional PostgreSQL archive</text>
+  <text x="1092" y="478" class="body">Samples and tier changes</text>
+
+  <rect x="38" y="530" width="1484" height="190" rx="14" fill="#eaf1fd"/>
+  <text x="65" y="571" class="key blue">03   /   POST-DISASTER</text>
+  <text x="1490" y="571" text-anchor="end" class="blue">Local rescue prototype • single gateway</text>
+  <text x="65" y="619" class="title">Phone portal</text>
+  <text x="65" y="655" class="body">Check-ins and chat</text>
+  <text x="65" y="687" class="body">Short MP3 uploads</text>
+  <text x="465" y="633" text-anchor="middle">Wi-Fi</text>
+  <path d="M398 651H530" class="path both"/>
+  <text x="575" y="619" class="title">One ESP32 gateway</text>
+  <text x="575" y="655" class="body">AERO-NODE access point</text>
+  <text x="575" y="687" class="body">Portal and serial bridge</text>
+  <text x="997" y="633" text-anchor="middle">USB</text>
+  <path d="M940 651H1050" class="path both"/>
+  <text x="1092" y="619" class="title">Rescue Command</text>
+  <text x="1092" y="655" class="body">Operator replies and traffic</text>
+  <text x="1092" y="687" class="body">Optional Google Maps</text>
+
+  <rect x="38" y="748" width="1484" height="78" rx="14" fill="#fff4e6" stroke="#bd732d" stroke-width="2" stroke-dasharray="8 7"/>
+  <text x="65" y="795" class="key gold">EXPERIMENTAL</text>
+  <text x="300" y="795" class="gold">Separate radio sketches for LoRa, ESP-NOW and relay trials require additional devices and field testing.</text>
+</svg>

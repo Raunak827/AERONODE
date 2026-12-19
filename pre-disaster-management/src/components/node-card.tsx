@@ -146,9 +146,11 @@ export function SensorRow({
 }
 export default function NodeCard({
   node,
+  simulated,
   onSelect,
 }: {
   node: NodeData;
+  simulated: boolean;
   onSelect: (id: string) => void;
 }) {
   const hazard = highestHazard(node);
@@ -172,7 +174,7 @@ export default function NodeCard({
       </div>
       <div className="node-meta">
         <span>
-          <Radio size={12} /> USB serial · 115200
+          <Radio size={12} /> {simulated ? "Simulated stream" : "USB serial · 115200"}
         </span>
         <span>
           <BatteryMedium size={15} /> {node.online ? `${node.battery}%` : "—"}

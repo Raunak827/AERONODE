@@ -48,9 +48,11 @@ function summaryValue(key: SensorKey, value: number, kind: "average" | "range") 
 export default function LiveTelemetry({
   nodes,
   storageConnected,
+  simulated,
 }: {
   nodes: NodeData[];
   storageConnected: boolean;
+  simulated: boolean;
 }) {
   const [nodeId, setNodeId] = useState(nodes[0]?.id ?? "node-1");
   const node = nodes.find((item) => item.id === nodeId) ?? nodes[0];
@@ -120,9 +122,9 @@ export default function LiveTelemetry({
         <div className="neo telemetry-status-card">
           <Database size={18} />
           <span>
-            <small>SUPABASE ARCHIVE</small>
+            <small>{simulated ? "DATA SOURCE" : "PACKET ARCHIVE"}</small>
             <strong>
-              {storageConnected ? "Writing packets" : "Not configured"}
+              {simulated ? "Simulation" : storageConnected ? "Connected" : "Unavailable"}
             </strong>
           </span>
         </div>
@@ -237,7 +239,7 @@ export default function LiveTelemetry({
             <Activity size={14} /> {chart.length} samples in memory
           </span>
           <span>
-            <Cloud size={14} /> Every valid hardware packet is archived
+            <Cloud size={14} /> {simulated ? "Synthetic readings only" : storageConnected ? "Packet archive connected" : "Archive unavailable"}
           </span>
           <Badge tier={node.online ? highestHazard(node).tier : "Offline"} />
         </div>

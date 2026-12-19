@@ -2,10 +2,16 @@
 
 Laptop command surface and ESP32 firmware for the Aero-Node rescue-network prototype. The active hackathon demo uses one ESP32 as a phone Wi-Fi access point and USB Serial bridge. The dashboard manages one private conversation per survivor, receives playable short voice notes, and maps checked-in users with Google Maps. Experimental LoRa and ESP-NOW firmware remains in the repository for later multi-node work.
 
+## Demonstration scope
+
+Use fictional data on an isolated test network. The primary firmware connects phones over Wi-Fi and the laptop over USB. Private threads route messages to individual clients, but the open phone link does not provide confidential transport. Google Maps is optional and requires a browser key. Never expose this dashboard or real check-ins through the public simulation.
+
+The [architecture and screenshots](../README.md#system-architecture) show the separation. The browser and source tests do not establish field performance. LoRa and ESP-NOW are separate experiments requiring physical validation.
+
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -36,7 +42,7 @@ The phone portal accepts an MP3 file of up to 120 KB and transfers its bytes unc
 
 The sections below describe the optional multi-device experiments and are not required for the one-board demo.
 
-## LoRa encryption and decryption
+## Experimental LoRa encryption and decryption
 
 The radio hop uses **AES-256-GCM authenticated encryption** through the Mbed TLS implementation included with the ESP32 Arduino core. Encryption hides the LoRa payload. The 128-bit GCM authentication tag makes altered packets fail decryption instead of being accepted as rescue data.
 
@@ -68,7 +74,7 @@ These secret files are excluded by `.gitignore`. Never paste the key into the da
 
 Flash the master sketch and [`firmware/secure_peer_example/secure_peer_example.ino`](firmware/secure_peer_example/secure_peer_example.ino) to two ESP32/Ra-02 devices for a bench test. Both radios must use the same frequency and LoRa settings. Text entered into the peer Serial Monitor is encrypted before transmission; the master decrypts it only after its authentication tag and replay counter pass validation.
 
-## Hybrid ESP-NOW + LoRa network
+## Experimental hybrid ESP-NOW + LoRa network
 
 ESP-NOW is the nearby ESP32-to-ESP32 layer; LoRa remains the long-range backbone. The master transmits the same AES-256-GCM envelope over both transports. Whichever copy arrives first is accepted, and the other is rejected by the replay counter as a duplicate.
 

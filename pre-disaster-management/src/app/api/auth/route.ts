@@ -1,5 +1,7 @@
+import { localDemoEnabled } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 export async function POST(request: Request) {
+ if (!localDemoEnabled()) return NextResponse.json({ error: 'Local demo disabled' }, { status: 403 });
  const data = await request.json().catch(() => ({}));
  if (!(data.demo === true || (data.email === 'operator@sentinel.mesh' && data.password === 'sentinel2026'))) return NextResponse.json({ error: 'Credentials do not match. Use the demo credentials below.' }, { status: 401 });
  const response = NextResponse.json({ ok: true });

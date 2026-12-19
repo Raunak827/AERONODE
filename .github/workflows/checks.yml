@@ -1,0 +1,77 @@
+name: Dashboard checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  sentinel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pre-disaster-management
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: pre-disaster-management/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:demo
+      - name: Verify default access restrictions and the local operator demo
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE PUBLICATION supabase_realtime' -f supabase/migrations/202609120001_realtime_telemetry.sql
+          npm run start -- --port 3002 &
+          locked=$!
+          SENTINEL_LOCAL_DEMO=1 npm run start -- --port 3000 &
+          demo=$!
+          trap 'kill "$locked" "$demo" 2>/dev/null || true' EXIT
+          for port in 3002 3000; do
+            curl --retry 15 --retry-delay 1 --retry-connrefused -fsS "http://127.0.0.1:$port/api/health" | grep -q '"storage":true'
+          done
+          node --test tests/production-guard.test.mjs
+          TEST_URL=http://127.0.0.1:3000 npm run test:browser
+
+  rescue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: post-disaster-management
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: post-disaster-management/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test # Includes the vinext production build.

@@ -1,0 +1,34 @@
+#demo { max-width: 1340px; margin: auto; padding: 0 4% 42px; color: #263c34; }
+#demo header, .demo-intro, .demo-controls, .demo-progress, #demo nav, #demo header > span {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+#demo header, .demo-intro { justify-content: space-between; padding: 25px 0; }
+#demo header { border-bottom: 1px solid #cdd6cc; }
+#demo header > span { background: #dbe9db; color: #23513d; padding: 9px 15px; border-radius: 30px; font-weight: bold; font-size: 13px; }
+#demo h1 { font-size: clamp(25px,3vw,35px); font-weight: 700; letter-spacing: -1px; }
+#demo .demo-intro p, .demo-grid aside p, .demo-evidence p, .demo-evidence li { font-size: 14px; color: #53685e; line-height: 1.6; margin: 6px 0; }
+#demo button { cursor: pointer; }
+#demo .button { font-size: 13px; min-height: 42px; }
+.demo-progress { font-size: 13px; color: #385748; }
+.demo-progress progress { flex: 1; height: 9px; min-width: 55px; accent-color: #45755a; }
+#demo nav { margin: 22px 0; border-bottom: 1px solid #cdd6cc; gap: 22px; }
+#demo nav button { padding: 12px 0; font-weight: 650; font-size: 14px; color: #4e6256; border-bottom: 3px solid transparent; }
+#demo nav [aria-pressed=true] { color: #244d39; border-color: #45755a; }
+.demo-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) minmax(260px,.8fr); gap: 24px; align-items: start; }
+.demo-grid aside, .demo-evidence { padding: 24px; }
+.demo-grid aside h2, .demo-evidence h2, .demo-evidence h3 { font-size: 18px; font-weight: bold; }
+.demo-grid aside li, .demo-evidence h3 { padding-top: 18px; margin-top: 18px; border-top: 1px solid #ced9d0; font-size: 14px; }
+.demo-grid aside .tier-badge { margin-left: 8px; }
+#demo dialog { position: relative; margin: auto; width: min(550px,95vw); max-height: 85vh; overflow: auto; border-radius: 18px; background: var(--surface); }
+#demo dialog button { float: right; margin: 15px; }
+.demo-evidence h3 { margin-bottom: 14px; }
+@media(max-width:1000px) {
+  .demo-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .demo-grid aside { grid-column: 1/-1; }
+}
+@media(max-width:720px) {
+  .demo-grid { grid-template-columns: minmax(0,1fr); }
+  .demo-controls { gap: 7px; }
+  #demo .button { padding: 10px; font-size: 12px; }
+  #demo header > span { font-size: 11px; padding: 7px 10px; gap: 4px; }
+}

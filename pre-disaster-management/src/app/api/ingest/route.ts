@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { monitor } from "@/lib/monitor";
 import { db } from "@/db";
 import { telemetrySamples } from "@/db/schema";
-import { isOperator } from "@/lib/auth";
+import { isOperator, localDemoEnabled } from "@/lib/auth";
 export async function POST(request: Request) {
+  if (!localDemoEnabled()) return NextResponse.json({ error: "Ingestion disabled" }, { status: 403 });
   const token = process.env.GATEWAY_TOKEN;
   const gatewayAuthorized =
     !!token && request.headers.get("authorization") === `Bearer ${token}`;
