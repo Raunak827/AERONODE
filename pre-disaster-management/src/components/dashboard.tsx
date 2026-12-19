@@ -241,7 +241,7 @@ export default function Dashboard() {
     ],
     "Live telemetry": [
       "Live telemetry lab",
-      "Continuous traces, packet tables, and a durable Supabase archive.",
+      "Continuous traces, packet tables, and rule evidence.",
     ],
     "Network map": [
       "Your network, on the ground",
@@ -526,7 +526,7 @@ export default function Dashboard() {
                         </span>
                       </div>
                       <div className="stat-foot">
-                        <span className="tiny-dot" /> USB serial · 115200 baud
+                        <span className="tiny-dot" /> {isSimulation ? "Generated telemetry" : "USB serial · 115200 baud"}
                       </div>
                     </div>
                     <div className="stat-card neo">
@@ -581,6 +581,7 @@ export default function Dashboard() {
                       <div className="node-grid">
                         {nodes.map((n) => (
                           <NodeCard
+                            simulated={isSimulation}
                             node={n}
                             key={n.id}
                             onSelect={setSelected}
@@ -721,12 +722,12 @@ export default function Dashboard() {
                     <span className="status-dot" /> {online} of {nodes.length}{" "}
                     nodes online{" "}
                     <span className="muted">
-                      · ESP32 WROOM-32 · direct USB serial
+                      {isSimulation ? "· simulated readings" : "· ESP32 WROOM-32 · direct USB serial"}
                     </span>
                   </div>
                   <div className="expanded-node-grid">
                     {nodes.map((n) => (
-                      <NodeCard key={n.id} node={n} onSelect={setSelected} />
+                      <NodeCard simulated={isSimulation} key={n.id} node={n} onSelect={setSelected} />
                     ))}
                   </div>
                   <div className="prototype-strip">
@@ -744,6 +745,7 @@ export default function Dashboard() {
               {view === "Live telemetry" && (
                 <LiveTelemetry
                   nodes={nodes}
+                  simulated={isSimulation}
                   storageConnected={snapshot.storageConnected}
                 />
               )}

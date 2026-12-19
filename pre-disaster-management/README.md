@@ -2,13 +2,19 @@
 
 SIH26178 · Disaster Management · explainable environmental early-warning prototype.
 
+## Choose the right build
+
+For a public demo use [the isolated static build](../docs/simulation.md). It has no server, credentials, serial access or database. The remaining sections describe the separate **local operator prototype**. Never expose its mock login, hardware ingestion or database to public visitors.
+
 ## Operator access
 
 Open `/`. Sign in with `operator@sentinel.mesh` / `sentinel2026`, or choose **Enter simulation demo**. Login redirects to `/dashboard`. Authentication is intentionally mock, single-operator demo authentication, not production security.
 
 ## Run
 
-The Next.js App Router application uses Supabase Postgres via Drizzle. Copy `.env.example` to `.env.local`, set the Supabase transaction-pooler `DATABASE_URL`, run the SQL in `supabase/migrations/202609120001_realtime_telemetry.sql`, then `npm run dev`. Production: `npm run build`. The platform starts the built application and checks `/api/health`.
+Use Node.js 24, run `npm ci`, then `npm run dev` on loopback. Without a database the in-memory monitor works and the archive reports that it is unavailable. For history, connect a dedicated test database as described below.
+
+For a local production-build test, run `npm run build` then `SENTINEL_LOCAL_DEMO=1 npm run start`. The server binds to loopback. A production build with no opt-in rejects mock login and ingestion, including requests carrying an old demo cookie. Keep this opt-in off any hosted server. The health endpoint reports database connectivity separately from operator access.
 
 ### Supabase setup
 
@@ -33,7 +39,8 @@ Every valid hardware packet is written immutably to `telemetry_samples`. `hazard
 - `src/lib/ml/model.ts`: generated weights and held-out metrics (do not edit by hand)
 - `src/components/ml-panel.tsx`: model strip, assessment panel, and model card
 - `scripts/train-model.ts`: synthetic episode generator and trainer
-- `src/lib/monitor.ts`: server-owned source interface, simulator, fusion, ML inference, event logging
+- `src/lib/monitor.ts`: local monitor state, hardware adapter and event logging
+- `src/lib/simulation.ts`: shared synthetic source, node evaluation and ML inference
 - `src/db/schema.ts`: Supabase telemetry and persistent tier-change history
 - `src/components/live-telemetry.tsx`: continuous charts and packet-by-packet table
 - `src/components/serial-connect.tsx`: two direct Web Serial port controls
@@ -71,7 +78,7 @@ Snapshot schema:
 
 Each source implements `DataSource.read(nodeId, progress, scenario)`. Definitions are an array; the UI/map accept N nodes. Current node-specific fusion and validated ingestion support the two built nodes. Adding another physical node requires registering its sensor keys and fusion rules, not rebuilding the UI.
 
-The rolling live buffer stays in process memory for fast charts; every valid hardware packet is also persisted in Supabase for durable trends and future retraining. All connected clients share one simulation. Restarting resets simulation state, while raw telemetry and tier-change history remain. Do not horizontally scale the live simulation process without moving shared state to a broker. History shows up to the latest 500 persisted events plus current-session events; CSV exports the current filter. The new **Live telemetry** view displays the rolling trace and newest-first packet table.
+The rolling live buffer stays in process memory for fast charts; every valid hardware packet is also persisted in Supabase for durable trends and future retraining. All clients connected to this local Next.js process share one simulation. This does not include users of the static demo. Restarting resets simulation state, while raw telemetry and tier-change history remain. Do not horizontally scale the live simulation process without moving shared state to a broker. History shows up to the latest 500 persisted events plus current-session events; CSV exports the current filter. The new **Live telemetry** view displays the rolling trace and newest-first packet table.
 
 ## Hardware connection: two ESP32 boards
 
@@ -125,7 +132,7 @@ Thresholds are demo-calibrated evidence rules, not validated probability estimat
 
 Fusion owns every tier, every colour on the dashboard, and every row in the event history. The trained model described below is advisory and cannot change any of them.
 
-Seismic votes: MPU-6050 deviation ≥0.15 g, SW-420 shock trip, LM393 sound comparator. PIR is never read by the fusion module. Missing readings contribute no evidence. Rain pad wetness is not rainfall in mm/h. No individual sensor can generate Warning/Critical. Flood corroboration from rain/soil is environmental context, **not** a redundant direct water-level measurement.
+Seismic votes: MPU-6500 deviation ≥0.15 g, SW-420 shock trip, LM393 sound comparator. PIR is never read by the fusion module. Missing readings contribute no evidence. Rain pad wetness is not rainfall in mm/h. No individual sensor can generate Warning/Critical. Flood corroboration from rain/soil is environmental context, **not** a redundant direct water-level measurement.
 
 ## Trained model layer
 
@@ -203,3 +210,6 @@ npm test
 ```
 
 Runs both suites. `npm run test:fusion` covers the tier thresholds, all individual sensor extremes, PIR invariance, missing data, and all binary corroboration combinations. `npm run test:ml` covers abstention on thin data, PIR invariance, determinism, each trained state including the nuisance states, forecast gating, and the invariant that inference never alters a rule output.
+
+
+For browser checks install Chromium with `npx playwright install --only-shell chromium`. Run `npm run test:demo` to build and test the public bundle. Run `TEST_URL=http://127.0.0.1:3000 npm run test:browser` against a dedicated local demo server with a migrated test database and no connected hardware. The test changes scenarios and records synthetic events. Run `node --test tests/production-guard.test.mjs` against a second default-deny build instance started via `npm run start -- --port 3002` without the local opt-in.
