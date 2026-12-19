@@ -40,6 +40,17 @@ These are browser captures from the running applications. Select a screenshot fo
 
 [Hardware evidence and individual contributions](docs/evidence.md) · [Automated checks](.github/workflows/checks.yml) · [Simulation release](.github/workflows/simulation.yml)
 
+## 👥 Team & Contributions
+
+| Team Member | Role | Contribution |
+|---|---|---|
+| **Shahvez** | Lead Software Developer | Core software architecture, development and system implementation |
+| **Raunak** | Hardware Lead | Hardware design, assembly and presentation design |
+| **Prince** | Software Support & Presenter | Feature development and project pitching |
+| **Madhu** | Research Lead | Background research, problem analysis and feasibility studies |
+| **Shreya** | Presentation & Support | Presentation design, testing and team coordination |
+| **Tuba** | Integration & Support | Hardware-software integration, testing and logistics |
+
 ## Repository structure
 
 ```text
